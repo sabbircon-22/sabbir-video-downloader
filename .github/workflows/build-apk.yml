@@ -31,7 +31,12 @@ jobs:
         run: gradle assembleGenericDebug
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/generic/debug/app-generic-debug.apk Video-Downloader-v1.0.0.apk
+        run: |
+          find app/build/outputs/apk -name "*.apk"
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
+          test -n "$APK" || (echo "No APK found" && exit 1)
+          cp "$APK" Video-Downloader-v1.0.0.apk
+          ls -lh Video-Downloader-v1.0.0.apk
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
