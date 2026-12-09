@@ -1,0 +1,52 @@
+name: Build Video Downloader APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build debug APK
+        run: gradle assembleGenericDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/generic/debug/app-generic-debug.apk Video-Downloader-v1.0.0.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video-Downloader-APK
+          path: Video-Downloader-v1.0.0.apk
+          retention-days: 30
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Video Downloader v1.0.0
+          body: "Video Downloader for Android — paste any video link (YouTube, Facebook, TikTok, Instagram and more) and download in best quality up to 4K. Works on Android 7.0 and newer."
+          files: Video-Downloader-v1.0.0.apk
